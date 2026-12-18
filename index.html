@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Video Studio — Demo MVP</title>
+  <style>
+    :root {
+      --bg: #0b0d12;
+      --panel: #131722;
+      --panel-2: #1a2030;
+      --text: #eef2ff;
+      --muted: #9aa4bf;
+      --accent: #6d5dfc;
+      --accent-2: #22d3ee;
+      --border: rgba(255,255,255,0.1);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: radial-gradient(circle at top, #181e33 0%, var(--bg) 60%);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    .wrap { max-width: 1080px; margin: 0 auto; padding: 24px; }
+    header {
+      display: flex; justify-content: space-between; align-items: center;
+      gap: 12px; flex-wrap: wrap; margin-bottom: 24px;
+    }
+    .brand { font-size: 20px; font-weight: 700; letter-spacing: 0.3px; }
+    .badge {
+      font-size: 12px; padding: 6px 10px; border-radius: 999px;
+      background: rgba(109,93,252,0.18); border: 1px solid rgba(109,93,252,0.4);
+      color: #c7c2ff;
+    }
+    .grid {
+      display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 20px;
+    }
+    @media (max-width: 820px) { .grid { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--panel); border: 1px solid var(--border);
+      border-radius: 16px; padding: 18px;
+    }
+    label { display: block; font-size: 13px; color: var(--muted); margin: 12px 0 6px; }
+    select, textarea, input {
+      width: 100%; padding: 11px 12px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--panel-2);
+      color: var(--text); font-size: 14px; outline: none;
+    }
+    textarea { min-height: 104px; resize: vertical; }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .btn {
+      margin-top: 14px; width: 100%; padding: 12px 16px; border: 0;
+      border-radius: 12px; font-weight: 600; font-size: 15px; cursor: pointer;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      color: #07090f;
+    }
+    .btn.secondary {
+      background: var(--panel-2); color: var(--text);
+      border: 1px solid var(--border); margin-top: 8px;
+    }
+    .preview-box {
+      aspect-ratio: 16 / 9; border-radius: 12px; overflow: hidden;
+      background: #080a0f; border: 1px dashed rgba(255,255,255,0.2);
+      display: grid; place-items: center; text-align: center; padding: 16px;
+      position: relative;
+    }
+    .status { margin-top: 12px; font-size: 13px; color: var(--muted); }
+    .gallery {
+      margin-top: 24px; display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px;
+    }
+    .sample {
+      background: var(--panel); border: 1px solid var(--border);
+      border-radius: 14px; padding: 12px;
+    }
+    .sample-thumb {
+      aspect-ratio: 16/9; border-radius: 10px;
+      background: linear-gradient(135deg, #272e52, #0f172a);
+      display: flex; align-items: end; padding: 10px; font-size: 12px; color: #dbeafe;
+    }
+    .waitlist { margin-top: 24px; display: flex; gap: 10px; flex-wrap: wrap; }
+    .waitlist input { flex: 1; min-width: 220px; }
+    .waitlist button { padding: 11px 16px; border-radius: 10px; border: 0; background: var(--accent); color: #fff; font-weight: 600; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">🎬 AI Video Studio</div>
+      <div class="badge">Free MVP • Zero Backend Cost</div>
+    </header>
+
+    <div class="grid">
+      <section class="card">
+        <h3 style="margin:0 0 6px;">Create Video</h3>
+        <div style="font-size:13px;color:var(--muted);">এখন ডেমো মোডে চলছে। পরে API যুক্ত করলে রিয়েল ভিডিও জেনারেট হবে।</div>
+
+        <label for="model">Model</label>
+        <select id="model">
+          <option value="MiniMax H3">MiniMax H3 (Multimodal)</option>
+          <option value="LTX 2.5 Fast">LTX 2.5 Fast (Quick Preview)</option>
+          <option value="Wan 2.1">Wan 2.1 (Open-Source)</option>
+        </select>
+
+        <div class="row">
+          <div>
+            <label for="ratio">Aspect Ratio</label>
+            <select id="ratio">
+              <option value="16:9">16:9 (Landscape)</option>
+              <option value="9:16">9:16 (Reels/TikTok)</option>
+              <option value="1:1">1:1 (Square)</option>
+            </select>
+          </div>
+          <div>
+            <label for="res">Resolution</label>
+            <select id="res">
+              <option value="480p">480p (Free Test)</option>
+              <option value="720p">720p (HD)</option>
+              <option value="1080p">1080p (Pro)</option>
+            </select>
+          </div>
+        </div>
+
+        <label for="refImg">Reference Image (Optional)</label>
+        <input id="refImg" type="file" accept="image/*" />
+
+        <label for="prompt">Prompt</label>
+        <textarea id="prompt" placeholder="যেমন: rainy neon street in Chattogram at night, cinematic camera pan, anime lighting..."></textarea>
+
+        <button class="btn" id="genBtn">Generate Demo Preview</button>
+        <button class="btn secondary" id="saveKeyBtn">Save Local Endpoint/Key (Optional)</button>
+        <div class="status" id="status">Credits left today: <strong id="credits">5</strong></div>
+      </section>
+
+      <section class="card">
+        <h3 style="margin:0 0 10px;">Live Preview</h3>
+        <div class="preview-box" id="previewBox">
+          <div>
+            <div style="font-size:15px;font-weight:600;">কোনো ভিডিও এখনো জেনারেট হয়নি</div>
+            <div style="font-size:13px;color:var(--muted);margin-top:6px;">বামে প্রম্পট লিখে Generate চাপুন</div>
+          </div>
+        </div>
+        <div class="status" id="metaInfo">Ready</div>
+      </section>
+    </div>
+
+    <section class="gallery" id="gallery">
+      <div class="sample">
+        <div class="sample-thumb">Anime Park Scene • 6s</div>
+        <div style="font-size:13px;margin-top:8px;color:var(--muted);">Sunset breeze, soft lens flare</div>
+      </div>
+      <div class="sample">
+        <div class="sample-thumb" style="background:linear-gradient(135deg,#0f766e,#1e1b4b);">Streetwear Promo • 5s</div>
+        <div style="font-size:13px;margin-top:8px;color:var(--muted);">Boxy tee turntable shot</div>
+      </div>
+      <div class="sample">
+        <div class="sample-thumb" style="background:linear-gradient(135deg,#7c2d12,#111827);">Cyber City • 8s</div>
+        <div style="font-size:13px;margin-top:8px;color:var(--muted);">Rain reflections & drone tilt</div>
+      </div>
+    </section>
+
+    <section class="card waitlist">
+      <div style="width:100%;font-size:14px;font-weight:600;">Join Early Access / Waitlist</div>
+      <input type="email" id="emailInput" placeholder="আপনার ইমেইল দিন" />
+      <button id="joinBtn">Join</button>
+      <div id="waitlistMsg" style="width:100%;font-size:13px;color:#22d3ee;"></div>
+    </section>
+  </div>
+
+  <script>
+    const creditsEl = document.getElementById("credits");
+    const statusEl = document.getElementById("status");
+    const previewBox = document.getElementById("previewBox");
+    const metaInfo = document.getElementById("metaInfo");
+    let credits = Number(localStorage.getItem("ai_vid_credits") ?? 5);
+    creditsEl.textContent = credits;
+
+    document.getElementById("genBtn").addEventListener("click", () => {
+      const prompt = document.getElementById("prompt").value.trim();
+      const model = document.getElementById("model").value;
+      const ratio = document.getElementById("ratio").value;
+      const res = document.getElementById("res").value;
+
+      if (!prompt) {
+        alert("আগে একটি প্রম্পট লিখুন।");
+        return;
+      }
+      if (credits <= 0) {
+        alert("আজকের ফ্রি ডেমো ক্রেডিট শেষ।");
+        return;
+      }
+
+      credits -= 1;
+      localStorage.setItem("ai_vid_credits", credits);
+      creditsEl.textContent = credits;
+
+      previewBox.innerHTML = `<div><strong>Rendering demo...</strong><br><span style="color:#9aa4bf;font-size:13px;">${model} • ${ratio} • ${res}</span></div>`;
+      setTimeout(() => {
+        const file = document.getElementById("refImg").files[0];
+        const imgTag = file
+          ? `<img src="${URL.createObjectURL(file)}" style="max-height:140px;border-radius:8px;margin-bottom:8px;" />`
+          : "";
+        previewBox.innerHTML = `
+          <div>
+            ${imgTag}
+            <div style="font-size:14px;font-weight:600;color:#22d3ee;">Demo Job Queued ✓</div>
+            <div style="font-size:13px;margin-top:6px;">"${prompt.slice(0, 110)}"</div>
+          </div>
+        `;
+        metaInfo.textContent = `Model: ${model} | Ratio: ${ratio} | Res: ${res}`;
+      }, 900);
+    });
+
+    document.getElementById("saveKeyBtn").addEventListener("click", () => {
+      const endpoint = prompt("API Endpoint URL (ঐচ্ছিক, লোকাল ব্রাউজারে সেভ হবে):", localStorage.getItem("ai_vid_ep") || "");
+      if (endpoint !== null) {
+        localStorage.setItem("ai_vid_ep", endpoint.trim());
+        statusEl.innerHTML = `Saved locally. Credits left today: <strong>${credits}</strong>`;
+      }
+    });
+
+    document.getElementById("joinBtn").addEventListener("click", () => {
+      const email = document.getElementById("emailInput").value.trim();
+      if (!email || !email.includes("@")) {
+        document.getElementById("waitlistMsg").textContent = "সঠিক ইমেইল দিন।";
+        return;
+      }
+      const list = JSON.parse(localStorage.getItem("ai_vid_waitlist") || "[]");
+      list.push(email);
+      localStorage.setItem("ai_vid_waitlist", JSON.stringify(list));
+      document.getElementById("emailInput").value = "";
+      document.getElementById("waitlistMsg").textContent = `Waitlist-এ যুক্ত হয়েছে (${list.length} জন)।`;
+    });
+  </script>
+</body>
+</html>
