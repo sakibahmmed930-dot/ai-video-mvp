@@ -208,31 +208,83 @@
             <div style="font-size:14px;font-weight:600;color:#22d3ee;">Demo Job Queued ✓</div>
             <div style="font-size:13px;margin-top:6px;">"${prompt.slice(0, 110)}"</div>
           </div>
-        `;
-        metaInfo.textContent = `Model: ${model} | Ratio: ${ratio} | Res: ${res}`;
-      }, 900);
-    });
+        <script>
+  const creditsEl = document.getElementById("credits");
+  const statusEl = document.getElementById("status");
+  const previewBox = document.getElementById("previewBox");
+  const metaInfo = document.getElementById("metaInfo");
+  let credits = Number(localStorage.getItem("ai_vid_credits") ?? 5);
+  creditsEl.textContent = credits;
 
-    document.getElementById("saveKeyBtn").addEventListener("click", () => {
-      const endpoint = prompt("API Endpoint URL (ঐচ্ছিক, লোকাল ব্রাউজারে সেভ হবে):", localStorage.getItem("ai_vid_ep") || "");
-      if (endpoint !== null) {
-        localStorage.setItem("ai_vid_ep", endpoint.trim());
-        statusEl.innerHTML = `Saved locally. Credits left today: <strong>${credits}</strong>`;
-      }
-    });
+  document.getElementById("genBtn").addEventListener("click", async () => {
+    const prompt = document.getElementById("prompt").value.trim();
+    const model = document.getElementById("model").value;
+    const ratio = document.getElementById("ratio").value;
+    const res = document.getElementById("res").value;
 
-    document.getElementById("joinBtn").addEventListener("click", () => {
-      const email = document.getElementById("emailInput").value.trim();
-      if (!email || !email.includes("@")) {
-        document.getElementById("waitlistMsg").textContent = "সঠিক ইমেইল দিন।";
-        return;
+    if (!prompt) {
+      alert("আগে একটি প্রম্পট লিখুন।");
+      return;
+    }
+    if (credits <= 0) {
+      alert("আজকের ফ্রি ক্রেডিট শেষ।");
+      return;
+    }
+
+    previewBox.innerHTML = `<div><strong>Generating real video...</strong><br><span style="color:#9aa4bf;font-size:13px;">${model} • ${ratio} • ${res}</span></div>`;
+    metaInfo.textContent = "API-তে রিকোয়েস্ট পাঠানো হচ্ছে...";
+
+    try {
+      const response = await fetch("/api/generate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ prompt, model, ratio, res })
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || "API থেকে এরর এসেছে।");
       }
-      const list = JSON.parse(localStorage.getItem("ai_vid_waitlist") || "[]");
-      list.push(email);
-      localStorage.setItem("ai_vid_waitlist", JSON.stringify(list));
-      document.getElementById("emailInput").value = "";
-      document.getElementById("waitlistMsg").textContent = `Waitlist-এ যুক্ত হয়েছে (${list.length} জন)।`;
-    });
-  </script>
+
+      const videoUrl = data.video?.url || data.url || "";
+      if (videoUrl) {
+        previewBox.innerHTML = `<video src="${videoUrl}" controls autoplay loop style="width:100%;height:100%;object-fit:cover;border-radius:10px;"></video>`;
+        metaInfo.textContent = `Done! Model: ${model} | Ratio: ${ratio} | Res: ${res}`;
+      } else {
+        previewBox.innerHTML = `<div><div style="font-size:14px;font-weight:600;color:#22d3ee;">Job Submitted ✓</div><div style="font-size:12px;margin-top:6px;color:#9aa4bf;">${JSON.stringify(data).slice(0, 120)}</div></div>`;
+        metaInfo.textContent = "Response পাওয়া গেছে (ভিডিও URL পাওয়া যায়নি)।";
+      }
+
+      credits -= 1;
+      localStorage.setItem("ai_vid_credits", credits);
+      creditsEl.textContent = credits;
+    } catch (err) {
+      previewBox.innerHTML = `<div style="color:#f87171;font-size:13px;padding:10px;"><strong>Error:</strong> ${err.message}</div>`;
+      metaInfo.textContent = "Failed";
+    }
+  });
+
+  document.getElementById("saveKeyBtn").addEventListener("click", () => {
+    const endpoint = prompt("API Endpoint URL (ঐচ্ছিক, লোকাল ব্রাউজারে সেভ হবে):", localStorage.getItem("ai_vid_ep") || "");
+    if (endpoint !== null) {
+      localStorage.setItem("ai_vid_ep", endpoint.trim());
+      statusEl.innerHTML = `Saved locally. Credits left today: <strong>${credits}</strong>`;
+    }
+  });
+
+  document.getElementById("joinBtn").addEventListener("click", () => {
+    const email = document.getElementById("emailInput").value.trim();
+    if (!email || !email.includes("@")) {
+      document.getElementById("waitlistMsg").textContent = "সঠিক ইমেইল দিন।";
+      return;
+    }
+    const list = JSON.parse(localStorage.getItem("ai_vid_waitlist") || "[]");
+    list.push(email);
+    localStorage.setItem("ai_vid_waitlist", JSON.stringify(list));
+    document.getElementById("emailInput").value = "";
+    document.getElementById("waitlistMsg").textContent = `Waitlist-এ যুক্ত হয়েছে (${list.length} জন)।`;
+  });
+</script>
 </body>
 </html>
